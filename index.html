@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eu Te Amo</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --pink:#e8547a;--pink-light:#f472b6;--pink-dark:#be185d;
+    --bg:#0d0d12;--bg2:#13131a;--bg3:#1a1a24;
+    --text:#e2e2e8;--text2:#a0a0b0;
+    --gold:#f59e0b;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden}
+
+  /* ENVELOPE SCREEN */
+  #envelope-screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;transition:opacity .8s ease,transform .8s ease}
+  #envelope-screen.hide{opacity:0;transform:translateY(-30px);pointer-events:none}
+  .envelope-wrap{position:relative;width:340px;height:230px;cursor:pointer}
+  .envelope-wrap:hover .env-glow{opacity:1}
+  .env-glow{position:absolute;inset:-30px;background:radial-gradient(ellipse,rgba(232,84,122,.25) 0%,transparent 70%);border-radius:50%;transition:opacity .4s;opacity:.6}
+  .envelope{position:relative;width:340px;height:230px;background:var(--bg2);border:1.5px solid var(--pink);border-radius:14px;overflow:hidden}
+  .env-flap{position:absolute;top:0;left:0;width:100%;height:50%;clip-path:polygon(0 0,100% 0,50% 100%);background:var(--bg3);border-bottom:1px solid rgba(232,84,122,.3)}
+  .env-bottom{position:absolute;bottom:0;left:0;width:100%;height:50%;clip-path:polygon(0 100%,100% 100%,50% 0);background:var(--bg3)}
+  .env-left{position:absolute;top:0;left:0;width:50%;height:100%;clip-path:polygon(0 0,0 100%,100% 50%);background:var(--bg2)}
+  .env-right{position:absolute;top:0;right:0;width:50%;height:100%;clip-path:polygon(100% 0,100% 100%,0 50%);background:var(--bg2)}
+  .env-heart{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;background:var(--pink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 20px rgba(232,84,122,.6);z-index:5;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 20px rgba(232,84,122,.6)}50%{box-shadow:0 0 35px rgba(232,84,122,.9)}}
+  .env-para-text{margin-top:22px;text-align:center;font-size:15px;color:var(--text2)}
+  .env-para-text span{font-family:'Dancing Script',cursive;color:var(--pink);font-size:22px}
+  .env-tap{margin-top:8px;font-size:13px;color:var(--text2);opacity:.7;animation:bounce 1.5s infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+  /* MAIN SITE */
+  #main-site{display:none;opacity:0;transition:opacity .8s ease}
+  #main-site.show{display:block;opacity:1}
+
+  /* HEADER */
+  .site-header{background:var(--bg2);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(232,84,122,.15)}
+  .site-header-title{font-size:13px;letter-spacing:3px;color:var(--text2);text-transform:uppercase}
+  .menu-dots{background:none;border:none;cursor:pointer;color:var(--text2);font-size:20px;padding:4px 8px;border-radius:8px;transition:color .2s}
+  .menu-dots:hover{color:var(--pink)}
+
+  /* MUSIC CARD */
+  .section{padding:0 20px 24px;max-width:480px;margin:0 auto}
+  .music-card{background:var(--bg2);border-radius:14px;overflow:hidden;margin-top:16px}
+  .music-thumb{position:relative;width:100%;aspect-ratio:1;background:#1a1a2e;overflow:hidden}
+  .music-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .music-thumb-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:60px;background:linear-gradient(135deg,#1a1a2e,#2d1b3d)}
+  .music-info{padding:16px}
+  .music-title{font-size:20px;font-weight:600;margin-bottom:2px}
+  .music-artist{font-size:14px;color:var(--text2);display:flex;align-items:center;gap:8px}
+  .music-heart{color:var(--pink);font-size:16px}
+
+  /* MUSIC CONTROLS — redesigned */
+  .music-controls{display:flex;align-items:center;gap:12px;margin-top:16px;justify-content:center}
+  .ctrl-btn{background:none;border:none;cursor:pointer;color:var(--text2);padding:8px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:color .2s,background .2s}
+  .ctrl-btn:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  .ctrl-btn svg{display:block}
+  .play-btn{width:54px;height:54px;border-radius:50%;background:var(--text);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s,box-shadow .2s;box-shadow:0 4px 16px rgba(226,226,232,.15)}
+  .play-btn:hover{transform:scale(1.06);box-shadow:0 6px 22px rgba(226,226,232,.25)}
+  .play-btn svg{display:block}
+
+  .music-time{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-top:8px}
+  .progress-bar{width:100%;height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:10px;cursor:pointer;position:relative}
+  .progress-fill{height:100%;background:var(--text);border-radius:2px;width:0%;transition:width .1s linear}
+  .progress-bar:hover .progress-fill{background:var(--pink)}
+
+  /* CASAL */
+  .sobre-title{font-size:12px;letter-spacing:2px;color:var(--text2);text-transform:uppercase;margin-top:24px;margin-bottom:12px}
+  .casal-media-wrap{width:100%;border-radius:12px;overflow:hidden;position:relative;background:var(--bg3)}
+  .casal-media-wrap img,.casal-media-wrap video{width:100%;display:block;max-height:320px;object-fit:cover;border-radius:12px}
+  .casal-media-wrap video{max-height:320px;width:100%;border-radius:12px;background:#000}
+  .casal-photo-placeholder{width:100%;height:200px;background:var(--bg3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:40px;cursor:pointer}
+  .casal-names{font-family:'Dancing Script',cursive;font-size:26px;margin-top:12px;font-weight:700}
+  .casal-since{font-size:13px;color:var(--text2);margin-top:2px}
+
+  /* CONTADOR */
+  .counter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+  .counter-item{background:var(--bg3);border-radius:10px;padding:14px 8px;text-align:center}
+  .counter-num{font-size:26px;font-weight:700;color:var(--text)}
+  .counter-label{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+  /* MENSAGEM */
+  .mensagem-box{background:var(--bg3);border-radius:12px;padding:20px;margin-top:12px;position:relative}
+  .mensagem-label{font-size:10px;letter-spacing:2px;color:var(--pink);text-transform:uppercase;margin-bottom:12px;font-weight:600}
+  .mensagem-text{font-size:14px;line-height:1.8;color:var(--text2);white-space:pre-wrap;max-height:300px;overflow-y:auto;scrollbar-width:thin}
+
+  /* FOTOS */
+  .fotos-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .foto-item{border-radius:10px;overflow:hidden;aspect-ratio:1;cursor:pointer;position:relative;background:var(--bg3)}
+  .foto-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+  .foto-item:hover img{transform:scale(1.05)}
+
+  /* LIGHTBOX */
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:90vw;max-height:75vh;border-radius:10px;object-fit:contain}
+  .lightbox-close{position:absolute;top:20px;right:20px;background:rgba(255,255,255,.1);border:none;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px}
+  .lightbox-caption{margin-top:12px;text-align:center;padding:0 20px}
+  .lightbox-caption b{font-size:18px;display:block;font-family:'Dancing Script',cursive}
+  .lightbox-caption span{font-size:13px;color:var(--text2)}
+  .lightbox-no-photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px;background:var(--bg3);border-radius:16px;border:2px dashed rgba(232,84,122,.3)}
+  .lightbox-no-photo .no-photo-emoji{font-size:60px}
+  .lightbox-no-photo p{color:var(--text2);font-size:14px;text-align:center}
+
+  /* CONQUISTAS */
+  .conquistas-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .conquista-item{background:var(--bg3);border-radius:10px;padding:12px 8px;text-align:center;cursor:pointer;transition:transform .2s,box-shadow .2s;position:relative}
+  .conquista-item:hover{transform:scale(1.07);box-shadow:0 4px 20px rgba(232,84,122,.25)}
+  .conquista-item.locked{opacity:.4;cursor:default}
+  .conquista-item.locked:hover{transform:none;box-shadow:none}
+  .conquista-emoji{font-size:24px}
+  .conquista-name-small{font-size:9px;color:var(--text2);margin-top:4px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+  /* NOSSA HISTÓRIA */
+  .historia-banner{background:linear-gradient(135deg,#1a0a14,#2d1225);border-radius:14px;padding:32px 20px;text-align:center;margin-top:12px;position:relative;overflow:hidden}
+  .historia-banner::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(232,84,122,.1) 0%,transparent 70%)}
+  .historia-title{font-family:'Dancing Script',cursive;font-size:30px;font-weight:700;position:relative}
+  .historia-sub{font-size:13px;color:var(--text2);margin-top:4px;position:relative}
+  .historia-btn{margin-top:20px;background:rgba(232,84,122,.15);border:1px solid rgba(232,84,122,.4);color:var(--pink);padding:10px 24px;border-radius:30px;cursor:pointer;font-size:14px;font-family:'Nunito',sans-serif;transition:all .3s;position:relative}
+  .historia-btn:hover{background:rgba(232,84,122,.25);border-color:var(--pink)}
+
+  /* ADMIN LOGIN */
+  #admin-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;display:none;align-items:center;justify-content:center}
+  #admin-overlay.open{display:flex}
+  .admin-box{background:var(--bg2);border:1px solid rgba(232,84,122,.3);border-radius:16px;padding:28px;width:340px;max-width:95vw}
+  .admin-box h2{font-size:18px;margin-bottom:4px}
+  .admin-box p{font-size:13px;color:var(--text2);margin-bottom:20px}
+  .admin-input{width:100%;background:var(--bg3);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 14px;color:var(--text);font-size:14px;font-family:'Nunito',sans-serif;margin-bottom:12px}
+  .admin-input:focus{outline:none;border-color:rgba(232,84,122,.5)}
+  .admin-btn{width:100%;background:var(--pink);border:none;color:#fff;padding:12px;border-radius:8px;font-size:15px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:600;transition:background .2s}
+  .admin-btn:hover{background:var(--pink-dark)}
+  .admin-cancel{width:100%;background:none;border:none;color:var(--text2);padding:10px;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:6px;font-size:14px}
+  .admin-err{color:#f87171;font-size:13px;margin-bottom:8px;display:none}
+
+  /* EDIT PANEL */
+  #edit-panel{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:2px solid var(--pink);padding:16px 20px;z-index:250;transform:translateY(100%);transition:transform .4s ease;max-height:85vh;overflow-y:auto}
+  #edit-panel.open{transform:translateY(0)}
+  .edit-panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .edit-panel-header h3{font-size:16px}
+  .close-edit{background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer}
+  .edit-section{margin-bottom:24px;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:20px}
+  .edit-section:last-child{border-bottom:none}
+  .edit-section-title{font-size:14px;font-weight:700;color:var(--pink);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .edit-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;margin-top:10px}
+  .edit-input{width:100%;background:var(--bg3);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 14px;color:var(--text);font-size:14px;font-family:'Nunito',sans-serif}
+  .edit-input:focus{outline:none;border-color:rgba(232,84,122,.5)}
+  .edit-textarea{width:100%;background:var(--bg3);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 14px;color:var(--text);font-size:13px;font-family:'Nunito',sans-serif;min-height:120px;resize:vertical;line-height:1.7}
+  .edit-textarea:focus{outline:none;border-color:rgba(232,84,122,.5)}
+  .edit-save-btn{background:var(--pink);border:none;color:#fff;padding:12px 28px;border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;font-size:15px;width:100%}
+  .edit-img-btn{display:inline-block;background:var(--bg3);border:1px dashed rgba(232,84,122,.4);color:var(--pink);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px;margin-top:6px}
+  .edit-img-btn:hover{background:rgba(232,84,122,.1)}
+  .edit-bar{background:rgba(232,84,122,.1);border:1px solid rgba(232,84,122,.3);padding:10px 14px;margin-bottom:16px;border-radius:8px;font-size:13px;color:var(--pink);display:flex;align-items:center;gap:8px}
+  #edit-fab{position:fixed;bottom:24px;right:24px;background:var(--pink);border:none;color:#fff;width:52px;height:52px;border-radius:50%;font-size:22px;cursor:pointer;box-shadow:0 4px 20px rgba(232,84,122,.5);z-index:240;display:none;transition:transform .2s}
+  #edit-fab:hover{transform:scale(1.1)}
+
+  /* CONQUISTA EDIT CARD */
+  .conquista-edit-card{background:var(--bg3);border-radius:10px;padding:14px;margin-bottom:10px;border:1px solid rgba(255,255,255,.07)}
+  .conquista-edit-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .conquista-edit-emoji{width:48px;background:var(--bg2);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:6px;color:var(--text);font-size:18px;text-align:center;font-family:'Nunito',sans-serif}
+  .conquista-edit-name{flex:1;background:var(--bg2);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:8px 10px;color:var(--text);font-size:13px;font-family:'Nunito',sans-serif}
+  .conquista-edit-name:focus,.conquista-edit-emoji:focus{outline:none;border-color:rgba(232,84,122,.5)}
+  .conquista-edit-desc{width:100%;background:var(--bg2);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:8px 10px;color:var(--text);font-size:12px;font-family:'Nunito',sans-serif;margin-bottom:8px}
+  .conquista-edit-desc:focus{outline:none;border-color:rgba(232,84,122,.5)}
+  .conquista-photo-preview{width:100%;height:80px;object-fit:cover;border-radius:6px;margin-bottom:6px;display:block}
+  .conquista-photo-placeholder-edit{width:100%;height:80px;background:var(--bg2);border:2px dashed rgba(232,84,122,.2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text2);margin-bottom:6px}
+  .conquista-edit-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .conquista-lock-toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);cursor:pointer;background:var(--bg2);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:6px 10px}
+  .conquista-lock-toggle input{cursor:pointer}
+  .btn-remove-conquista{background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.3);color:#f87171;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-family:'Nunito',sans-serif}
+  .btn-remove-conquista:hover{background:rgba(248,113,113,.25)}
+
+  /* FOTO EDIT CARD */
+  .foto-edit-card{background:var(--bg3);border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid rgba(255,255,255,.07)}
+  .foto-edit-preview{width:100%;height:100px;object-fit:cover;border-radius:6px;margin-bottom:8px;display:block}
+  .foto-edit-row{display:flex;gap:8px;margin-bottom:8px}
+  .foto-edit-input{flex:1;background:var(--bg2);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:8px 10px;color:var(--text);font-size:12px;font-family:'Nunito',sans-serif}
+  .foto-edit-input:focus{outline:none;border-color:rgba(232,84,122,.5)}
+  .btn-remove-foto{background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.3);color:#f87171;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-family:'Nunito',sans-serif;white-space:nowrap}
+
+  /* TABS */
+  .edit-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+  .edit-tab{padding:8px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:var(--bg3);color:var(--text2);cursor:pointer;font-size:12px;font-family:'Nunito',sans-serif;transition:all .2s}
+  .edit-tab.active{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid rgba(232,84,122,.3);color:var(--text);padding:10px 20px;border-radius:30px;font-size:14px;z-index:400;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1}
+
+  /* LOADING DB */
+  #db-loading{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:500;font-size:14px;color:var(--text2)}
+</style>
+</head>
+<body>
+
+<!-- DB LOADING -->
+<div id="db-loading">Carregando... ❤️</div>
+
+<!-- ENVELOPE SCREEN -->
+<div id="envelope-screen" style="display:none">
+  <div class="envelope-wrap" onclick="openMain()">
+    <div class="env-glow"></div>
+    <div class="envelope">
+      <div class="env-flap"></div>
+      <div class="env-bottom"></div>
+      <div class="env-left"></div>
+      <div class="env-right"></div>
+      <div class="env-heart">&#9825;</div>
+    </div>
+  </div>
+  <div class="env-para-text">Para: <span id="env-name">Lorrana</span></div>
+  <div class="env-tap">&#8743; Toque para abrir</div>
+</div>
+
+<!-- MAIN SITE -->
+<div id="main-site">
+  <div class="site-header">
+    <span class="site-header-title" id="header-title">Eu te amo</span>
+    <button class="menu-dots" onclick="openAdminLogin()">&#8942;</button>
+  </div>
+
+  <div class="section">
+    <!-- MÚSICA -->
+    <div class="music-card">
+      <div class="music-thumb" id="music-thumb-wrap">
+        <img id="music-img" src="" alt="capa" style="display:none">
+        <div class="music-thumb-placeholder" id="music-placeholder">&#9835;</div>
+      </div>
+      <div class="music-info">
+        <div class="music-title" id="music-title">Caso Indefinido</div>
+        <div class="music-artist"><span id="music-artist">Cristiano Araújo</span><span class="music-heart">&#9829;</span></div>
+        <div class="progress-bar" id="progress-bar-click">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="music-time">
+          <span id="music-cur">0:00</span>
+          <span id="music-dur">0:00</span>
+        </div>
+        <div class="music-controls">
+          <!-- VOLTAR -->
+          <button class="ctrl-btn" onclick="seekBack()" title="Voltar 10s">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-5.05"/>
+              <text x="8.5" y="14.5" font-size="5.5" fill="currentColor" stroke="none" font-family="Arial" font-weight="bold">10</text>
+            </svg>
+          </button>
+
+          <!-- PLAY/PAUSE -->
+          <button class="play-btn" id="play-btn" onclick="togglePlay()">
+            <svg id="play-icon" width="22" height="22" viewBox="0 0 24 24" fill="#1a1a24">
+              <polygon points="6,3 20,12 6,21"/>
+            </svg>
+            <svg id="pause-icon" width="22" height="22" viewBox="0 0 24 24" fill="#1a1a24" style="display:none">
+              <rect x="5" y="3" width="4" height="18" rx="1"/><rect x="15" y="3" width="4" height="18" rx="1"/>
+            </svg>
+          </button>
+
+          <!-- AVANÇAR -->
+          <button class="ctrl-btn" onclick="seekForward()" title="Avançar 10s">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.49-5.05"/>
+              <text x="8.5" y="14.5" font-size="5.5" fill="currentColor" stroke="none" font-family="Arial" font-weight="bold">10</text>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Elemento de áudio oculto -->
+    <audio id="audio-player" src="indefinido.mp3" preload="metadata"></audio>
+
+    <!-- SOBRE O CASAL -->
+    <div class="sobre-title">Sobre o casal</div>
+    <div class="casal-media-wrap" id="casal-media-wrap">
+      <div class="casal-photo-placeholder" id="casal-placeholder">&#128149;</div>
+    </div>
+    <div class="casal-names" id="casal-names">Lorrana &amp; Júnior</div>
+    <div class="casal-since">Juntos desde <span id="casal-since">Agosto de 2024</span></div>
+
+    <!-- CONTADOR -->
+    <div class="counter-grid">
+      <div class="counter-item"><div class="counter-num" id="cnt-anos">0</div><div class="counter-label">Anos</div></div>
+      <div class="counter-item"><div class="counter-num" id="cnt-meses">0</div><div class="counter-label">Meses</div></div>
+      <div class="counter-item"><div class="counter-num" id="cnt-dias">0</div><div class="counter-label">Dias</div></div>
+      <div class="counter-item"><div class="counter-num" id="cnt-horas">0</div><div class="counter-label">Horas</div></div>
+      <div class="counter-item"><div class="counter-num" id="cnt-min">0</div><div class="counter-label">Minutos</div></div>
+      <div class="counter-item"><div class="counter-num" id="cnt-seg">0</div><div class="counter-label">Segundos</div></div>
+    </div>
+
+    <!-- MENSAGEM -->
+    <div class="sobre-title" style="margin-top:24px">Mensagem especial</div>
+    <div class="mensagem-box">
+      <div class="mensagem-label">Mensagem especial</div>
+      <div class="mensagem-text" id="mensagem-text"></div>
+    </div>
+
+    <!-- FOTOS -->
+    <div class="sobre-title" style="margin-top:24px">Nossas fotos</div>
+    <div class="fotos-grid" id="fotos-grid"></div>
+
+    <!-- CONQUISTAS -->
+    <div class="sobre-title" style="margin-top:24px">Conquistas <span id="conquistas-count" style="font-size:11px;color:var(--text2)">5/8</span></div>
+    <div class="conquistas-grid" id="conquistas-grid"></div>
+
+    <!-- HISTORIA -->
+    <div class="historia-banner">
+      <div class="historia-title" id="historia-title">Nossa história</div>
+      <div class="historia-sub" id="historia-sub">Cada momento nosso importa</div>
+      <button class="historia-btn" id="historia-btn">&#9829; Para sempre juntos</button>
+    </div>
+
+    <div style="height:80px"></div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox()">&#10005;</button>
+  <div id="lightbox-content"></div>
+  <div class="lightbox-caption">
+    <b id="lightbox-title"></b>
+    <span id="lightbox-sub"></span>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="admin-overlay">
+  <div class="admin-box">
+    <h2>&#128274; Modo Admin</h2>
+    <p>Entre com suas credenciais para editar o site</p>
+    <div class="admin-err" id="admin-err">Usuário ou senha incorretos</div>
+    <input class="admin-input" id="admin-user" type="text" placeholder="Usuário">
+    <input class="admin-input" id="admin-pass" type="password" placeholder="Senha">
+    <button class="admin-btn" onclick="doLogin()">Entrar</button>
+    <button class="admin-cancel" onclick="closeAdminLogin()">Cancelar</button>
+  </div>
+</div>
+
+<!-- EDIT PANEL -->
+<div id="edit-panel">
+  <div class="edit-panel-header">
+    <h3>&#9998; Editar site</h3>
+    <button class="close-edit" onclick="closeEditPanel()">&#10005;</button>
+  </div>
+  <div class="edit-bar">&#128273; Modo administrador ativo</div>
+
+  <!-- TABS -->
+  <div class="edit-tabs">
+    <button class="edit-tab active" onclick="switchTab('geral',this)">&#127968; Geral</button>
+    <button class="edit-tab" onclick="switchTab('musica',this)">&#127925; Música</button>
+    <button class="edit-tab" onclick="switchTab('casal',this)">&#128145; Casal</button>
+    <button class="edit-tab" onclick="switchTab('fotos',this)">&#128247; Fotos</button>
+    <button class="edit-tab" onclick="switchTab('conquistas',this)">&#127942; Conquistas</button>
+    <button class="edit-tab" onclick="switchTab('config',this)">&#9881; Config</button>
+  </div>
+
+  <!-- TAB: GERAL -->
+  <div id="tab-geral" class="tab-content">
+    <div class="edit-section">
+      <div class="edit-section-title">&#127968; Informações gerais</div>
+      <div class="edit-label">Nome no envelope</div>
+      <input class="edit-input" id="edit-envname" type="text">
+      <div class="edit-label">Título no cabeçalho</div>
+      <input class="edit-input" id="edit-header-title" type="text">
+    </div>
+    <div class="edit-section">
+      <div class="edit-section-title">&#128140; Mensagem especial</div>
+      <textarea class="edit-textarea" id="edit-mensagem" style="min-height:200px"></textarea>
+    </div>
+    <div class="edit-section">
+      <div class="edit-section-title">&#127775; Seção final</div>
+      <div class="edit-label">Título</div>
+      <input class="edit-input" id="edit-historia-title" type="text">
+      <div class="edit-label">Subtítulo</div>
+      <input class="edit-input" id="edit-historia-sub" type="text">
+      <div class="edit-label">Texto do botão</div>
+      <input class="edit-input" id="edit-historia-btn" type="text">
+    </div>
+  </div>
+
+  <!-- TAB: MÚSICA -->
+  <div id="tab-musica" class="tab-content" style="display:none">
+    <div class="edit-section">
+      <div class="edit-section-title">&#127925; Música</div>
+      <div class="edit-label">Título da música</div>
+      <input class="edit-input" id="edit-music-title" type="text">
+      <div class="edit-label">Artista</div>
+      <input class="edit-input" id="edit-music-artist" type="text">
+      <div class="edit-label">Capa (URL)</div>
+      <input class="edit-input" id="edit-music-img-url" type="text" placeholder="URL da imagem ou deixe vazio">
+      <div class="edit-label">Ou selecione uma imagem</div>
+      <label class="edit-img-btn">&#128247; Selecionar imagem <input type="file" accept="image/*" style="display:none" onchange="uploadImg(this,'musicImg')"></label>
+      <div id="music-img-preview-wrap" style="margin-top:10px;display:none">
+        <img id="music-img-preview" style="width:100%;border-radius:8px;max-height:140px;object-fit:cover">
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: CASAL -->
+  <div id="tab-casal" class="tab-content" style="display:none">
+    <div class="edit-section">
+      <div class="edit-section-title">&#128145; Casal</div>
+
+      <div class="edit-label">Tipo de mídia</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button id="btn-tipo-foto" onclick="setTipoMidia('foto')" style="flex:1;padding:10px;border-radius:8px;border:1px solid rgba(232,84,122,.5);background:var(--pink);color:#fff;cursor:pointer;font-family:'Nunito',sans-serif;font-size:13px;font-weight:600">📷 Foto</button>
+        <button id="btn-tipo-video" onclick="setTipoMidia('video')" style="flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:var(--bg3);color:var(--text2);cursor:pointer;font-family:'Nunito',sans-serif;font-size:13px">🎬 Vídeo</button>
+      </div>
+
+      <div id="casal-foto-section">
+        <div class="edit-label">Foto do casal</div>
+        <label class="edit-img-btn">&#128247; Trocar foto do casal <input type="file" accept="image/*" style="display:none" onchange="uploadCasalMedia(this,'foto')"></label>
+        <div id="casal-img-preview-wrap" style="margin-top:10px;display:none">
+          <img id="casal-img-preview" style="width:100%;border-radius:8px;max-height:200px;object-fit:cover">
+        </div>
+      </div>
+
+      <div id="casal-video-section" style="display:none">
+        <div class="edit-label">Vídeo do casal</div>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:8px">Suporta MP4, MOV, WebM. O vídeo tocará automaticamente sem som.</p>
+        <label class="edit-img-btn">🎬 Selecionar vídeo <input type="file" accept="video/*" style="display:none" onchange="uploadCasalMedia(this,'video')"></label>
+        <div id="casal-video-preview-wrap" style="margin-top:10px;display:none">
+          <video id="casal-video-preview" muted loop autoplay playsinline style="width:100%;border-radius:8px;max-height:200px"></video>
+        </div>
+        <div id="casal-video-status" style="font-size:12px;color:var(--text2);margin-top:6px"></div>
+      </div>
+
+      <div id="casal-remove-wrap" style="margin-top:8px;display:none">
+        <button onclick="removeCasalMedia()" style="background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.3);color:#f87171;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-family:'Nunito',sans-serif">✕ Remover mídia atual</button>
+      </div>
+
+      <div class="edit-label" style="margin-top:14px">Nomes do casal</div>
+      <input class="edit-input" id="edit-casal-names" type="text">
+      <div class="edit-label">Texto "juntos desde"</div>
+      <input class="edit-input" id="edit-casal-since-text" type="text" placeholder="Ex: Agosto de 2024">
+      <div class="edit-label">Data início para contador (AAAA-MM-DD)</div>
+      <input class="edit-input" id="edit-casal-date" type="date">
+    </div>
+  </div>
+
+  <!-- TAB: FOTOS -->
+  <div id="tab-fotos" class="tab-content" style="display:none">
+    <div class="edit-section">
+      <div class="edit-section-title">&#128247; Nossas fotos</div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:12px">As fotos são salvas permanentemente no arquivo HTML ao clicar em "Salvar tudo".</p>
+      <div id="edit-fotos-list"></div>
+      <label class="edit-img-btn" style="width:100%;text-align:center;display:block;margin-top:4px">&#43; Adicionar foto <input type="file" accept="image/*" style="display:none" onchange="addFoto(this)"></label>
+    </div>
+  </div>
+
+  <!-- TAB: CONQUISTAS -->
+  <div id="tab-conquistas" class="tab-content" style="display:none">
+    <div class="edit-section">
+      <div class="edit-section-title">&#127942; Conquistas</div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:14px">Clique em uma conquista para editar. Você pode adicionar uma foto que aparecerá ao clicar na conquista no site.</p>
+      <div id="edit-conquistas-list"></div>
+      <button onclick="addConquista()" style="width:100%;background:none;border:1px dashed rgba(232,84,122,.4);color:var(--pink);padding:10px;border-radius:8px;cursor:pointer;font-size:13px;font-family:'Nunito',sans-serif;margin-top:6px">&#43; Adicionar conquista</button>
+    </div>
+  </div>
+
+  <!-- TAB: CONFIG -->
+  <div id="tab-config" class="tab-content" style="display:none">
+    <div class="edit-section">
+      <div class="edit-section-title">&#128274; Credenciais de admin</div>
+      <div class="edit-label">Novo usuário</div>
+      <input class="edit-input" id="edit-admin-user" type="text" placeholder="Deixe vazio para não alterar">
+      <div class="edit-label">Nova senha</div>
+      <input class="edit-input" id="edit-admin-pass" type="password" placeholder="Deixe vazio para não alterar">
+    </div>
+    <div class="edit-section">
+      <div class="edit-section-title">&#128209; Sobre o site</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7">Todas as alterações são salvas permanentemente. Fotos e vídeos ficam embutidos no próprio arquivo HTML ao salvar.</p>
+    </div>
+    <div class="edit-section">
+      <div class="edit-section-title" style="color:#f87171">⚠️ Zona de perigo</div>
+      <button onclick="resetarTudo()" style="width:100%;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:#f87171;padding:10px;border-radius:8px;cursor:pointer;font-size:13px;font-family:'Nunito',sans-serif">Resetar tudo para os padrões</button>
+    </div>
+  </div>
+
+  <button class="edit-save-btn" onclick="saveAll()">&#10003; Salvar tudo</button>
+  <button style="width:100%;margin-top:10px;background:none;border:1px solid rgba(255,255,255,.15);color:var(--text2);padding:11px;border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:14px" onclick="logout()">Sair do admin</button>
+  <div style="height:20px"></div>
+</div>
+
+<!-- FAB -->
+<button id="edit-fab" onclick="openEditPanel()">&#9998;</button>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Salvo!</div>
+
+<script>
+// =====================================================
+// INDEXEDDB — Armazenamento permanente de arquivos
+// =====================================================
+const DB_NAME = 'lj_site_db';
+const DB_VER = 2;
+const STORE_META = 'meta';
+const STORE_FILES = 'files';
+
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains(STORE_META))  d.createObjectStore(STORE_META);
+      if (!d.objectStoreNames.contains(STORE_FILES)) d.createObjectStore(STORE_FILES);
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror   = e => reject(e);
+  });
+}
+
+function dbGet(store, key) {
+  return new Promise((resolve, reject) => {
+    const tx  = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror   = e => reject(e);
+  });
+}
+
+function dbSet(store, key, value) {
+  return new Promise((resolve, reject) => {
+    const tx  = db.transaction(store, 'readwrite');
+    const req = tx.objectStore(store).put(value, key);
+    req.onsuccess = () => resolve();
+    req.onerror   = e => reject(e);
+  });
+}
+
+function dbDel(store, key) {
+  return new Promise((resolve, reject) => {
+    const tx  = db.transaction(store, 'readwrite');
+    const req = tx.objectStore(store).delete(key);
+    req.onsuccess = () => resolve();
+    req.onerror   = e => reject(e);
+  });
+}
+
+function dbGetAll(store) {
+  return new Promise((resolve, reject) => {
+    const tx  = db.transaction(store, 'readonly');
+    const store_ref = tx.objectStore(store);
+    const keys_req = store_ref.getAllKeys();
+    keys_req.onsuccess = () => {
+      const keys = keys_req.result;
+      const vals_req = store_ref.getAll();
+      vals_req.onsuccess = () => resolve({keys, values: vals_req.result});
+      vals_req.onerror = e => reject(e);
+    };
+    keys_req.onerror = e => reject(e);
+  });
+}
+
+// =====================================================
+// ESTADO
+// =====================================================
+const DEFAULTS = {
+  adminUser:'junior', adminPass:'lorrana2024',
+  envName:'Lorrana', headerTitle:'Eu te amo',
+  musicTitle:'Caso Indefinido', musicArtist:'Cristiano Araújo',
+  musicImgUrl:'',
+  casalNames:'Lorrana & Júnior', casalSinceText:'Agosto de 2024', casalDate:'2024-08-14',
+  casalTipoMidia:'foto',
+  mensagem:'Pensei muito antes de escrever esta carta, porque não queria falar da boca para fora. Sei que errei com você. Não vou tentar diminuir meu erro, e sim consertar. Vivemos coisas inesquecíveis nesse tempo em que estivemos juntos. Nos conhecemos em julho de 2024 e tudo começou por aí. No dia 14 de setembro, você deu a oportunidade de a gente se aproximar mais, e nesse dia tudo mudou. No primeiro dia, você conheceu logo minha mão. No dia seguinte, eu já estava te chamando de amor. Mas percebi que a gente estava do jeito errado todo esse tempo. Mesmo assim, vivemos muito e fizemos valer a pena.',
+  fotos:[],
+  conquistas:[
+    {emoji:'🏆',name:'Primeiro Encontro',desc:'O dia em que tudo começou',locked:false,fileKey:''},
+    {emoji:'🎉',name:'1 Mês Juntos',desc:'Um mês de amor',locked:false,fileKey:''},
+    {emoji:'🔥',name:'Primeira Viagem',desc:'Cachoeira inesquecível',locked:false,fileKey:''},
+    {emoji:'💎',name:'Para Sempre',desc:'Um amor eterno',locked:false,fileKey:''},
+    {emoji:'⭐',name:'Melhor Casal',desc:'Vocês são incríveis',locked:false,fileKey:''},
+    {emoji:'🔒',name:'Em breve',desc:'',locked:true,fileKey:''},
+    {emoji:'🔒',name:'Em breve',desc:'',locked:true,fileKey:''},
+    {emoji:'🔒',name:'Em breve',desc:'',locked:true,fileKey:''},
+  ],
+  historiaTitle:'Nossa história', historiaSub:'Cada momento nosso importa', historiaBtn:'♥ Para sempre juntos'
+};
+
+let state = JSON.parse(JSON.stringify(DEFAULTS));
+let isAdmin = false;
+let blobURLs = {};
+
+async function loadState() {
+  try {
+    const saved = await dbGet(STORE_META, 'state');
+    if (saved) {
+      state = Object.assign({}, DEFAULTS, saved);
+      if (state.conquistas) {
+        state.conquistas = state.conquistas.map(c => ({fileKey:'', ...c}));
+      }
+      if (!state.fotos) state.fotos = [];
+    }
+  } catch(e) { console.error('loadState error', e); }
+}
+
+async function saveStateToDB() {
+  await dbSet(STORE_META, 'state', state);
+}
+
+// =====================================================
+// BLOB URLs
+// =====================================================
+async function getBlobURL(key) {
+  if (!key) return null;
+  if (blobURLs[key]) return blobURLs[key];
+  try {
+    const blob = await dbGet(STORE_FILES, key);
+    if (!blob) return null;
+    const url = URL.createObjectURL(blob);
+    blobURLs[key] = url;
+    return url;
+  } catch(e) { return null; }
+}
+
+async function saveFile(key, file) {
+  await dbSet(STORE_FILES, key, file);
+  if (blobURLs[key]) { URL.revokeObjectURL(blobURLs[key]); delete blobURLs[key]; }
+}
+
+async function deleteFile(key) {
+  if (!key) return;
+  if (blobURLs[key]) { URL.revokeObjectURL(blobURLs[key]); delete blobURLs[key]; }
+  await dbDel(STORE_FILES, key);
+}
+
+function genKey(prefix) {
+  return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+}
+
+// =====================================================
+// ÁUDIO REAL
+// =====================================================
+const audio = document.getElementById('audio-player');
+let playing = false;
+
+audio.addEventListener('timeupdate', () => {
+  if (!audio.duration) return;
+  const pct = (audio.currentTime / audio.duration) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('music-cur').textContent = fmtTime(audio.currentTime);
+});
+
+audio.addEventListener('loadedmetadata', () => {
+  document.getElementById('music-dur').textContent = fmtTime(audio.duration);
+});
+
+audio.addEventListener('ended', () => {
+  playing = false;
+  document.getElementById('play-icon').style.display  = 'block';
+  document.getElementById('pause-icon').style.display = 'none';
+  document.getElementById('progress-fill').style.width = '0%';
+  document.getElementById('music-cur').textContent = '0:00';
+});
+
+document.getElementById('progress-bar-click').addEventListener('click', function(e) {
+  if (!audio.duration) return;
+  const rect = this.getBoundingClientRect();
+  const pct  = (e.clientX - rect.left) / rect.width;
+  audio.currentTime = pct * audio.duration;
+});
+
+function fmtTime(s) {
+  if (isNaN(s)) return '0:00';
+  const m = Math.floor(s / 60);
+  const ss = Math.floor(s % 60).toString().padStart(2,'0');
+  return m + ':' + ss;
+}
+
+function togglePlay() {
+  if (playing) {
+    audio.pause();
+    playing = false;
+    document.getElementById('play-icon').style.display  = 'block';
+    document.getElementById('pause-icon').style.display = 'none';
+  } else {
+    audio.play().catch(() => {});
+    playing = true;
+    document.getElementById('play-icon').style.display  = 'none';
+    document.getElementById('pause-icon').style.display = 'block';
+  }
+}
+
+function seekBack() {
+  audio.currentTime = Math.max(0, audio.currentTime - 10);
+}
+
+function seekForward() {
+  audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10);
+}
+
+// =====================================================
+// RENDER
+// =====================================================
+async function render() {
+  document.getElementById('env-name').textContent        = state.envName;
+  document.getElementById('header-title').textContent    = state.headerTitle;
+  document.getElementById('music-title').textContent     = state.musicTitle;
+  document.getElementById('music-artist').textContent    = state.musicArtist;
+  document.getElementById('casal-names').textContent     = state.casalNames;
+  document.getElementById('casal-since').textContent     = state.casalSinceText;
+  document.getElementById('mensagem-text').textContent   = state.mensagem;
+  document.getElementById('historia-title').textContent  = state.historiaTitle;
+  document.getElementById('historia-sub').textContent    = state.historiaSub;
+  document.getElementById('historia-btn').textContent    = state.historiaBtn;
+
+  await renderMusicImg();
+  await renderCasalMedia();
+  await renderFotos();
+  renderConquistas();
+  updateCounter();
+}
+
+async function renderMusicImg() {
+  const img = document.getElementById('music-img');
+  const ph  = document.getElementById('music-placeholder');
+  let src = state.musicImgUrl || '';
+  if (!src && state.musicImgKey) {
+    src = await getBlobURL(state.musicImgKey) || '';
+  }
+  if (src) { img.src = src; img.style.display = 'block'; ph.style.display = 'none'; }
+  else      { img.style.display = 'none'; ph.style.display = 'flex'; }
+}
+
+async function renderCasalMedia() {
+  const wrap = document.getElementById('casal-media-wrap');
+  const tipo = state.casalTipoMidia || 'foto';
+  const key  = tipo === 'video' ? state.casalVideoKey : state.casalImgKey;
+  const src  = key ? (await getBlobURL(key) || '') : '';
+
+  wrap.innerHTML = '';
+
+  if (src && tipo === 'foto') {
+    const img = document.createElement('img');
+    img.src = src; img.alt = 'casal';
+    wrap.appendChild(img);
+  } else if (src && tipo === 'video') {
+    const video = document.createElement('video');
+    video.src = src;
+    // AUTOPLAY: muted + autoplay + loop + playsinline (necessário para mobile)
+    video.muted     = true;
+    video.autoplay  = true;
+    video.loop      = true;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.style.cssText = 'width:100%;max-height:320px;border-radius:12px;background:#000';
+    wrap.appendChild(video);
+    // Força play após inserir no DOM
+    setTimeout(() => { video.play().catch(() => {}); }, 100);
+  } else {
+    const ph = document.createElement('div');
+    ph.className = 'casal-photo-placeholder';
+    ph.innerHTML = tipo === 'video' ? '🎬' : '❤️';
+    wrap.appendChild(ph);
+  }
+}
+
+async function renderFotos() {
+  const grid = document.getElementById('fotos-grid');
+  grid.innerHTML = '';
+  for (const f of (state.fotos || [])) {
+    const src = f.fileKey ? (await getBlobURL(f.fileKey) || '') : '';
+    if (!src) continue;
+    const div = document.createElement('div');
+    div.className = 'foto-item';
+    div.onclick = () => openLightboxImg(src, f.name || '', f.desc || '');
+    const img = document.createElement('img');
+    img.src = src; img.alt = f.name || '';
+    div.appendChild(img);
+    grid.appendChild(div);
+  }
+}
+
+function renderConquistas() {
+  const grid = document.getElementById('conquistas-grid');
+  grid.innerHTML = '';
+  const unlocked = (state.conquistas || []).filter(c => !c.locked).length;
+  const total    = (state.conquistas || []).length;
+  document.getElementById('conquistas-count').textContent = unlocked + '/' + total;
+  (state.conquistas || []).forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'conquista-item' + (c.locked ? ' locked' : '');
+    div.innerHTML = `<div class="conquista-emoji">${c.locked ? '🔒' : c.emoji}</div>
+                     <div class="conquista-name-small">${c.locked ? 'Em breve' : c.name}</div>`;
+    if (!c.locked) div.onclick = () => openConquistaLightbox(c);
+    grid.appendChild(div);
+  });
+}
+
+async function openConquistaLightbox(c) {
+  const content = document.getElementById('lightbox-content');
+  document.getElementById('lightbox-title').textContent = c.emoji + ' ' + c.name;
+  document.getElementById('lightbox-sub').textContent   = c.desc || '';
+  const src = c.fileKey ? (await getBlobURL(c.fileKey) || '') : '';
+  if (src) {
+    content.innerHTML = `<img src="${src}" style="max-width:90vw;max-height:65vh;border-radius:12px;object-fit:contain;border:2px solid rgba(232,84,122,.3)">`;
+  } else {
+    content.innerHTML = `<div class="lightbox-no-photo"><div class="no-photo-emoji">${c.emoji}</div><p>Nenhuma foto adicionada ainda<br><small>Entre no modo admin para adicionar</small></p></div>`;
+  }
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function openLightboxImg(src, title, sub) {
+  const content = document.getElementById('lightbox-content');
+  content.innerHTML = `<img src="${src}" style="max-width:90vw;max-height:75vh;border-radius:10px;object-fit:contain">`;
+  document.getElementById('lightbox-title').textContent = title;
+  document.getElementById('lightbox-sub').textContent   = sub;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function closeLightbox(e) {
+  if (!e || e.target === document.getElementById('lightbox') || e.target.classList.contains('lightbox-close')) {
+    document.getElementById('lightbox').classList.remove('open');
+  }
+}
+
+// =====================================================
+// CONTADOR
+// =====================================================
+function updateCounter() {
+  if (!state.casalDate) return;
+  const start = new Date(state.casalDate);
+  const now   = new Date();
+  const diff  = now - start;
+  if (diff < 0) return;
+  let rem = Math.floor(diff / 1000);
+  const anos  = Math.floor(rem / (365.25 * 24 * 3600)); rem -= Math.floor(anos * 365.25 * 24 * 3600);
+  const meses = Math.floor(rem / (30.44 * 24 * 3600));  rem -= Math.floor(meses * 30.44 * 24 * 3600);
+  const dias  = Math.floor(rem / (24 * 3600));           rem -= dias * 24 * 3600;
+  const horas = Math.floor(rem / 3600);                  rem -= horas * 3600;
+  const min   = Math.floor(rem / 60);
+  const seg   = rem % 60;
+  document.getElementById('cnt-anos').textContent  = anos;
+  document.getElementById('cnt-meses').textContent = meses;
+  document.getElementById('cnt-dias').textContent  = dias;
+  document.getElementById('cnt-horas').textContent = horas;
+  document.getElementById('cnt-min').textContent   = min;
+  document.getElementById('cnt-seg').textContent   = seg;
+}
+setInterval(updateCounter, 1000);
+
+// =====================================================
+// ENVELOPE
+// =====================================================
+function openMain() {
+  const env  = document.getElementById('envelope-screen');
+  const main = document.getElementById('main-site');
+  env.classList.add('hide');
+  setTimeout(() => {
+    main.style.display = 'block';
+    setTimeout(() => main.classList.add('show'), 50);
+  }, 800);
+}
+
+// =====================================================
+// ADMIN
+// =====================================================
+function openAdminLogin() {
+  document.getElementById('admin-overlay').classList.add('open');
+  document.getElementById('admin-user').value = '';
+  document.getElementById('admin-pass').value = '';
+  document.getElementById('admin-err').style.display = 'none';
+}
+function closeAdminLogin() { document.getElementById('admin-overlay').classList.remove('open'); }
+
+function doLogin() {
+  const u = document.getElementById('admin-user').value;
+  const p = document.getElementById('admin-pass').value;
+  if (u === state.adminUser && p === state.adminPass) {
+    isAdmin = true;
+    closeAdminLogin();
+    document.getElementById('edit-fab').style.display = 'flex';
+    toast('Modo admin ativado ✓');
+  } else {
+    document.getElementById('admin-err').style.display = 'block';
+  }
+}
+
+function logout() {
+  isAdmin = false;
+  document.getElementById('edit-fab').style.display = 'none';
+  closeEditPanel();
+}
+
+// =====================================================
+// TABS
+// =====================================================
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.edit-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).style.display = 'block';
+  if (btn) btn.classList.add('active');
+}
+
+// =====================================================
+// EDIT PANEL
+// =====================================================
+function openEditPanel() {
+  fillEditPanel();
+  document.getElementById('edit-panel').classList.add('open');
+}
+function closeEditPanel() { document.getElementById('edit-panel').classList.remove('open'); }
+
+async function fillEditPanel() {
+  document.getElementById('edit-envname').value        = state.envName;
+  document.getElementById('edit-header-title').value   = state.headerTitle;
+  document.getElementById('edit-music-title').value    = state.musicTitle;
+  document.getElementById('edit-music-artist').value   = state.musicArtist;
+  document.getElementById('edit-music-img-url').value  = state.musicImgUrl || '';
+  document.getElementById('edit-casal-names').value    = state.casalNames;
+  document.getElementById('edit-casal-since-text').value = state.casalSinceText;
+  document.getElementById('edit-casal-date').value     = state.casalDate;
+  document.getElementById('edit-mensagem').value       = state.mensagem;
+  document.getElementById('edit-historia-title').value = state.historiaTitle;
+  document.getElementById('edit-historia-sub').value   = state.historiaSub;
+  document.getElementById('edit-historia-btn').value   = state.historiaBtn;
+  document.getElementById('edit-admin-user').value     = '';
+  document.getElementById('edit-admin-pass').value     = '';
+
+  setTipoMidiaUI(state.casalTipoMidia || 'foto');
+
+  const musicSrc = state.musicImgUrl || (state.musicImgKey ? (await getBlobURL(state.musicImgKey) || '') : '');
+  if (musicSrc) {
+    document.getElementById('music-img-preview-wrap').style.display = 'block';
+    document.getElementById('music-img-preview').src = musicSrc;
+  } else {
+    document.getElementById('music-img-preview-wrap').style.display = 'none';
+  }
+
+  const casalKey = state.casalTipoMidia === 'video' ? state.casalVideoKey : state.casalImgKey;
+  if (casalKey) {
+    const casalSrc = await getBlobURL(casalKey) || '';
+    if (casalSrc) {
+      document.getElementById('casal-remove-wrap').style.display = 'block';
+      if (state.casalTipoMidia === 'video') {
+        document.getElementById('casal-video-preview-wrap').style.display = 'block';
+        document.getElementById('casal-video-preview').src = casalSrc;
+        document.getElementById('casal-video-status').textContent = '✓ Vídeo carregado';
+      } else {
+        document.getElementById('casal-img-preview-wrap').style.display = 'block';
+        document.getElementById('casal-img-preview').src = casalSrc;
+      }
+    }
+  } else {
+    document.getElementById('casal-remove-wrap').style.display = 'none';
+  }
+
+  await renderEditFotos();
+  renderEditConquistas();
+}
+
+function setTipoMidia(tipo) {
+  state.casalTipoMidia = tipo;
+  setTipoMidiaUI(tipo);
+}
+
+function setTipoMidiaUI(tipo) {
+  const btnFoto  = document.getElementById('btn-tipo-foto');
+  const btnVideo = document.getElementById('btn-tipo-video');
+  const secFoto  = document.getElementById('casal-foto-section');
+  const secVideo = document.getElementById('casal-video-section');
+  if (tipo === 'video') {
+    btnFoto.style.background = 'var(--bg3)'; btnFoto.style.color = 'var(--text2)';
+    btnFoto.style.borderColor = 'rgba(255,255,255,.1)';
+    btnVideo.style.background = 'var(--pink)'; btnVideo.style.color = '#fff';
+    btnVideo.style.borderColor = 'rgba(232,84,122,.5)';
+    secFoto.style.display = 'none'; secVideo.style.display = 'block';
+  } else {
+    btnVideo.style.background = 'var(--bg3)'; btnVideo.style.color = 'var(--text2)';
+    btnVideo.style.borderColor = 'rgba(255,255,255,.1)';
+    btnFoto.style.background = 'var(--pink)'; btnFoto.style.color = '#fff';
+    btnFoto.style.borderColor = 'rgba(232,84,122,.5)';
+    secVideo.style.display = 'none'; secFoto.style.display = 'block';
+  }
+}
+
+// =====================================================
+// UPLOAD MÍDIA CASAL
+// =====================================================
+async function uploadCasalMedia(input, tipo) {
+  const file = input.files[0];
+  if (!file) return;
+  toast('Salvando mídia... ⏳');
+
+  const key = genKey('casal_' + tipo);
+  const oldKey = tipo === 'video' ? state.casalVideoKey : state.casalImgKey;
+  if (oldKey) await deleteFile(oldKey);
+
+  await saveFile(key, file);
+
+  if (tipo === 'video') {
+    state.casalVideoKey  = key;
+    state.casalTipoMidia = 'video';
+    const url = await getBlobURL(key);
+    document.getElementById('casal-video-preview-wrap').style.display = 'block';
+    const vp = document.getElementById('casal-video-preview');
+    vp.src = url;
+    vp.play().catch(()=>{});
+    document.getElementById('casal-video-status').textContent = '✓ Vídeo salvo! (' + (file.size/1024/1024).toFixed(1) + ' MB)';
+  } else {
+    state.casalImgKey    = key;
+    state.casalTipoMidia = 'foto';
+    const url = await getBlobURL(key);
+    document.getElementById('casal-img-preview-wrap').style.display = 'block';
+    document.getElementById('casal-img-preview').src = url;
+  }
+  document.getElementById('casal-remove-wrap').style.display = 'block';
+  await renderCasalMedia();
+  toast('Mídia salva! ✓');
+}
+
+async function removeCasalMedia() {
+  const tipo = state.casalTipoMidia || 'foto';
+  const key  = tipo === 'video' ? state.casalVideoKey : state.casalImgKey;
+  if (key) await deleteFile(key);
+  if (tipo === 'video') {
+    state.casalVideoKey = '';
+    document.getElementById('casal-video-preview-wrap').style.display = 'none';
+    document.getElementById('casal-video-status').textContent = '';
+  } else {
+    state.casalImgKey = '';
+    document.getElementById('casal-img-preview-wrap').style.display = 'none';
+  }
+  document.getElementById('casal-remove-wrap').style.display = 'none';
+  await renderCasalMedia();
+  toast('Mídia removida');
+}
+
+// =====================================================
+// UPLOAD IMAGEM MÚSICA
+// =====================================================
+async function uploadImg(input, keyName) {
+  const file = input.files[0];
+  if (!file) return;
+  if (keyName === 'musicImg') {
+    const oldKey = state.musicImgKey;
+    if (oldKey) await deleteFile(oldKey);
+    const key = genKey('music_img');
+    await saveFile(key, file);
+    state.musicImgKey = key;
+    state.musicImgUrl = '';
+    document.getElementById('edit-music-img-url').value = '';
+    const url = await getBlobURL(key);
+    document.getElementById('music-img-preview-wrap').style.display = 'block';
+    document.getElementById('music-img-preview').src = url;
+    await renderMusicImg();
+    toast('Imagem atualizada! ✓');
+  }
+}
+
+// =====================================================
+// FOTOS — EDIÇÃO (salvas no próprio arquivo via IndexedDB)
+// =====================================================
+async function renderEditFotos() {
+  const list = document.getElementById('edit-fotos-list');
+  list.innerHTML = '';
+  for (let i = 0; i < (state.fotos || []).length; i++) {
+    const f   = state.fotos[i];
+    const src = f.fileKey ? (await getBlobURL(f.fileKey) || '') : '';
+    const div = document.createElement('div');
+    div.className = 'foto-edit-card';
+    div.innerHTML = `
+      ${src ? `<img class="foto-edit-preview" src="${src}" alt="">` : '<div style="height:60px;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:12px">Sem prévia</div>'}
+      <div class="foto-edit-row">
+        <input class="foto-edit-input" placeholder="Nome da foto" value="${escHtml(f.name || '')}" onchange="state.fotos[${i}].name=this.value">
+        <input class="foto-edit-input" placeholder="Descrição" value="${escHtml(f.desc || '')}" onchange="state.fotos[${i}].desc=this.value">
+        <button class="btn-remove-foto" onclick="removeFoto(${i})">&#10005;</button>
+      </div>
+    `;
+    list.appendChild(div);
+  }
+}
+
+async function addFoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  toast('Salvando foto... ⏳');
+  const key = genKey('foto');
+  await saveFile(key, file);
+  if (!state.fotos) state.fotos = [];
+  state.fotos.push({ fileKey: key, name: 'Foto ' + (state.fotos.length + 1), desc: '' });
+  // Salva imediatamente no state e IndexedDB para persistir no arquivo
+  await saveStateToDB();
+  await renderEditFotos();
+  await renderFotos();
+  toast('Foto adicionada e salva! ✓');
+}
+
+async function removeFoto(i) {
+  const f = state.fotos[i];
+  if (f && f.fileKey) await deleteFile(f.fileKey);
+  state.fotos.splice(i, 1);
+  await saveStateToDB();
+  await renderEditFotos();
+  await renderFotos();
+  toast('Foto removida');
+}
+
+// =====================================================
+// CONQUISTAS — EDIÇÃO
+// =====================================================
+function renderEditConquistas() {
+  const list = document.getElementById('edit-conquistas-list');
+  list.innerHTML = '';
+  (state.conquistas || []).forEach((c, i) => {
+    const hasFoto = !!(c.fileKey);
+    const div = document.createElement('div');
+    div.className = 'conquista-edit-card';
+    div.innerHTML = `
+      <div class="conquista-edit-row">
+        <input class="conquista-edit-emoji" value="${escHtml(c.emoji)}" onchange="state.conquistas[${i}].emoji=this.value" placeholder="🏆">
+        <input class="conquista-edit-name" value="${escHtml(c.name)}" onchange="state.conquistas[${i}].name=this.value" placeholder="Nome da conquista">
+        <label class="conquista-lock-toggle">
+          <input type="checkbox" ${c.locked ? 'checked' : ''} onchange="state.conquistas[${i}].locked=this.checked"> Bloqueado
+        </label>
+      </div>
+      <input class="conquista-edit-desc" value="${escHtml(c.desc || '')}" onchange="state.conquistas[${i}].desc=this.value" placeholder="Descrição da conquista">
+      <div style="font-size:11px;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Foto da conquista</div>
+      <div id="conq-preview-${i}">
+        ${hasFoto
+          ? `<div style="font-size:12px;color:var(--text2);margin-bottom:6px">📷 Foto salva</div>`
+          : `<div class="conquista-photo-placeholder-edit">📷 Sem foto — adicione abaixo</div>`}
+      </div>
+      <div class="conquista-edit-actions">
+        <label class="edit-img-btn" style="font-size:12px;padding:6px 12px">
+          ${hasFoto ? '📷 Trocar foto' : '📷 Adicionar foto'}
+          <input type="file" accept="image/*" style="display:none" onchange="uploadConquistaFoto(this,${i})">
+        </label>
+        ${hasFoto ? `<button onclick="removeConquistaFoto(${i})" style="background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.3);color:#f87171;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-family:'Nunito',sans-serif">✕ Remover foto</button>` : ''}
+        <button class="btn-remove-conquista" onclick="removeConquista(${i})">🗑 Excluir</button>
+      </div>
+    `;
+    list.appendChild(div);
+
+    if (hasFoto) {
+      getBlobURL(c.fileKey).then(url => {
+        const el = document.getElementById('conq-preview-' + i);
+        if (el && url) el.innerHTML = `<img class="conquista-photo-preview" src="${url}" alt="">`;
+      });
+    }
+  });
+}
+
+async function uploadConquistaFoto(input, i) {
+  const file = input.files[0];
+  if (!file) return;
+  toast('Salvando foto... ⏳');
+  const oldKey = state.conquistas[i].fileKey;
+  if (oldKey) await deleteFile(oldKey);
+  const key = genKey('conq_' + i);
+  await saveFile(key, file);
+  state.conquistas[i].fileKey = key;
+  renderEditConquistas();
+  renderConquistas();
+  toast('Foto da conquista salva! ✓');
+}
+
+async function removeConquistaFoto(i) {
+  const key = state.conquistas[i].fileKey;
+  if (key) await deleteFile(key);
+  state.conquistas[i].fileKey = '';
+  renderEditConquistas();
+  renderConquistas();
+  toast('Foto removida');
+}
+
+function addConquista() {
+  state.conquistas.push({ emoji: '⭐', name: 'Nova conquista', desc: '', locked: false, fileKey: '' });
+  renderEditConquistas();
+  renderConquistas();
+}
+
+async function removeConquista(i) {
+  if (!confirm('Excluir esta conquista?')) return;
+  const key = state.conquistas[i].fileKey;
+  if (key) await deleteFile(key);
+  state.conquistas.splice(i, 1);
+  renderEditConquistas();
+  renderConquistas();
+}
+
+// =====================================================
+// SALVAR TUDO
+// =====================================================
+async function saveAll() {
+  state.envName       = document.getElementById('edit-envname').value        || state.envName;
+  state.headerTitle   = document.getElementById('edit-header-title').value   || state.headerTitle;
+  state.musicTitle    = document.getElementById('edit-music-title').value    || state.musicTitle;
+  state.musicArtist   = document.getElementById('edit-music-artist').value   || state.musicArtist;
+  const miu = document.getElementById('edit-music-img-url').value;
+  if (miu) { state.musicImgUrl = miu; state.musicImgKey = ''; }
+  state.casalNames    = document.getElementById('edit-casal-names').value    || state.casalNames;
+  state.casalSinceText= document.getElementById('edit-casal-since-text').value || state.casalSinceText;
+  state.casalDate     = document.getElementById('edit-casal-date').value     || state.casalDate;
+  state.mensagem      = document.getElementById('edit-mensagem').value       || state.mensagem;
+  state.historiaTitle = document.getElementById('edit-historia-title').value || state.historiaTitle;
+  state.historiaSub   = document.getElementById('edit-historia-sub').value   || state.historiaSub;
+  state.historiaBtn   = document.getElementById('edit-historia-btn').value   || state.historiaBtn;
+  const nu = document.getElementById('edit-admin-user').value;
+  const np = document.getElementById('edit-admin-pass').value;
+  if (nu) state.adminUser = nu;
+  if (np) state.adminPass = np;
+
+  await saveStateToDB();
+  await render();
+  closeEditPanel();
+  toast('Tudo salvo! ✓');
+}
+
+// =====================================================
+// RESETAR
+// =====================================================
+async function resetarTudo() {
+  if (!confirm('Isso vai apagar TUDO — fotos, vídeos e configurações. Tem certeza?')) return;
+  const all = await dbGetAll(STORE_FILES);
+  for (const key of all.keys) await deleteFile(key);
+  Object.values(blobURLs).forEach(u => URL.revokeObjectURL(u));
+  blobURLs = {};
+  state = JSON.parse(JSON.stringify(DEFAULTS));
+  await saveStateToDB();
+  await render();
+  closeEditPanel();
+  toast('Site resetado para o padrão');
+}
+
+// =====================================================
+// UTILITÁRIOS
+// =====================================================
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.getElementById('admin-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+// =====================================================
+// INICIALIZAÇÃO
+// =====================================================
+(async () => {
+  await openDB();
+  await loadState();
+  document.getElementById('db-loading').style.display = 'none';
+  document.getElementById('envelope-screen').style.display = 'flex';
+  await render();
+})();
+</script>
+</body>
+</html>
